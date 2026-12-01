@@ -13,6 +13,8 @@ export interface GetIdentityResponseSchema {
     is_organization?: boolean | undefined;
     /** Whether the caller is using a partner key */
     is_partner?: boolean | undefined;
+    /** Whether the caller holds temporary support access to this customer */
+    is_support?: boolean | undefined;
     /** Whether the caller is a system actor */
     is_system?: boolean | undefined;
     /** Whether the caller is a user */

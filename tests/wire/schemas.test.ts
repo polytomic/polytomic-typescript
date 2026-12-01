@@ -17,8 +17,10 @@ describe("SchemasClient", () => {
         const rawResponseBody = {
             data: {
                 cache_status: "cached",
+                errors: ["errors"],
                 last_refresh_finished: "2023-04-25T12:00:00Z",
                 last_refresh_started: "2023-04-25T12:00:00Z",
+                schema_errors: [{}],
             },
         };
 
@@ -119,9 +121,11 @@ describe("SchemasClient", () => {
             data: {
                 fields: [
                     {
+                        blocks_incremental_read: true,
                         id: "email",
                         is_primary_key: true,
                         name: "Email",
+                        non_incremental_reason: "Formula depends on the current date or time",
                         primary_key_override: true,
                         remote_type: "varchar(255)",
                         source_primary_key: false,

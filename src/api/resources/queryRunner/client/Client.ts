@@ -177,6 +177,11 @@ export class QueryRunnerClient {
      * opaque `links.next` and `links.previous` URLs exactly as returned. Do not try to
      * construct the `page` token yourself.
      *
+     * Non-finite numeric results use JSON strings: `"NaN"`, `"Infinity"`, and
+     * `"-Infinity"`. Finite numbers remain JSON numbers, and SQL NULL remains `null`.
+     * This also applies inside lists, structs, and maps. These strings are
+     * indistinguishable from literal text with the same spelling.
+     *
      * If the query is still running, the response may include only status metadata.
      * The terminal statuses are `done`, `failed`, and `unknown`. An `unknown` status
      * means execution started, but its durable terminal result was lost or expired.

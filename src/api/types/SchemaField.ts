@@ -5,12 +5,16 @@ import type * as Polytomic from "../index";
 export interface SchemaField {
     /** Reference this field holds to records in other schemas */
     association?: Polytomic.SchemaAssociation | undefined;
+    /** Whether including this field can prevent an otherwise incremental bulk read. Available on source schema detail when Polytomic can assess the field. A false value does not guarantee that a specific bulk sync reads incrementally. */
+    blocks_incremental_read?: boolean | undefined;
     /** Schema field ID */
     id?: string | undefined;
     /** Whether this field is part of the schema's primary key, including any user override */
     is_primary_key?: boolean | undefined;
     /** Display name of the field */
     name?: string | undefined;
+    /** Human-readable explanation when the field blocks incremental reads and the source provides a reason */
+    non_incremental_reason?: string | undefined;
     /** JSONPath used to extract the field from each source record; only meaningful for document-style backends */
     path?: string | undefined;
     /** The user-set primary key status for this field, which takes precedence over source_primary_key; omitted when no override is set */

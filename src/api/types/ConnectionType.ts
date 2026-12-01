@@ -3,6 +3,8 @@
 import type * as Polytomic from "../index";
 
 export interface ConnectionType {
+    /** Alternate names or search terms used to find this connection type */
+    aliases?: string[] | undefined;
     capabilities: Polytomic.BackendConnectionCapabilities;
     configurationForm?: Polytomic.ConnectionForm | undefined;
     envConfig?: Record<string, unknown> | undefined;

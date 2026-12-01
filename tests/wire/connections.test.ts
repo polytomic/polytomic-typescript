@@ -17,6 +17,7 @@ describe("ConnectionsClient", () => {
         const rawResponseBody = {
             data: [
                 {
+                    aliases: ["aliases"],
                     capabilities: {
                         destination: true,
                         enrichment: false,

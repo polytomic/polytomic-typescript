@@ -5,6 +5,8 @@ import type * as Polytomic from "../index";
 export interface BulkSchema {
     /** Records older than this timestamp are excluded from sync runs. */
     data_cutoff_timestamp?: string | undefined;
+    /** Per-schema delete propagation: inherit uses the destination setting, soft marks deleted rows, and hard removes them. Requires a destination that supports the selected mode. Always present in responses; when patching, omit it to keep the current value or send inherit to reset it. */
+    delete_propagation?: BulkSchema.DeletePropagation | undefined;
     /** Name of the companion history table. Present only when history is enabled on a destination that supports it. This value is computed and ignored on input. */
     destination_history_output_name?: string | undefined;
     /** When true, the sync ignores any configured data_cutoff_timestamp for this schema. */
@@ -29,4 +31,14 @@ export interface BulkSchema {
     tracking_field?: string | undefined;
     /** User-specified override for the destination object name */
     user_output_name?: string | undefined;
+}
+
+export namespace BulkSchema {
+    /** Per-schema delete propagation: inherit uses the destination setting, soft marks deleted rows, and hard removes them. Requires a destination that supports the selected mode. Always present in responses; when patching, omit it to keep the current value or send inherit to reset it. */
+    export const DeletePropagation = {
+        Inherit: "inherit",
+        Soft: "soft",
+        Hard: "hard",
+    } as const;
+    export type DeletePropagation = (typeof DeletePropagation)[keyof typeof DeletePropagation];
 }

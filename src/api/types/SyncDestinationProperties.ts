@@ -13,6 +13,8 @@ export interface SyncDestinationProperties {
     optional_target_mappings?: boolean | undefined;
     /** For destinations with multiple metadata dictionaries, identifies which dictionary new custom properties should be added to */
     primary_metadata_object?: string | undefined;
+    /** True if Mirror executions report added and removed membership counts */
+    reports_mirror_operation_counts?: boolean | undefined;
     /** True if the destination requires target-level configuration before a sync can run */
     requires_configuration?: boolean | undefined;
     /** True if a sync may create new fields on this target as part of mapping */

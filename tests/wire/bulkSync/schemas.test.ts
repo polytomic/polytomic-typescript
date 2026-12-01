@@ -18,6 +18,7 @@ describe("SchemasClient", () => {
             data: [
                 {
                     data_cutoff_timestamp: "2023-04-25T12:00:00Z",
+                    delete_propagation: "inherit",
                     destination_history_output_name: "contact__history",
                     disable_data_cutoff: false,
                     enabled: true,
@@ -79,6 +80,7 @@ describe("SchemasClient", () => {
         const rawResponseBody = {
             data: {
                 data_cutoff_timestamp: "2023-04-25T12:00:00Z",
+                delete_propagation: "inherit",
                 destination_history_output_name: "contact__history",
                 disable_data_cutoff: false,
                 enabled: true,

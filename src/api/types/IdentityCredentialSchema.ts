@@ -17,4 +17,6 @@ export interface IdentityCredentialSchema {
     oauth_client_id?: string | undefined;
     /** Protected resource URL this OAuth-issued credential is bound to */
     oauth_resource?: string | undefined;
+    /** Authoritative request and support principal for temporary support access */
+    support_access?: Polytomic.IdentityCredentialSupportAccessSchema | undefined;
 }

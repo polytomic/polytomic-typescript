@@ -78,9 +78,11 @@ describe("ConnectionsClient", () => {
             data: {
                 fields: [
                     {
+                        blocks_incremental_read: true,
                         id: "email",
                         is_primary_key: true,
                         name: "Email",
+                        non_incremental_reason: "Formula depends on the current date or time",
                         primary_key_override: true,
                         remote_type: "varchar(255)",
                         source_primary_key: false,

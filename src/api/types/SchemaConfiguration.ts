@@ -5,6 +5,8 @@ import type * as Polytomic from "../index";
 export interface SchemaConfiguration {
     /** Per-schema cutoff; source records older than this are excluded */
     data_cutoff_timestamp?: string | undefined;
+    /** Per-schema delete propagation: inherit uses the destination setting, soft marks deleted rows, and hard removes them. Requires a destination that supports the selected mode. Omit to keep the current value; send inherit to reset it. */
+    delete_propagation?: SchemaConfiguration.DeletePropagation | undefined;
     /** Whether data cutoff is disabled for this schema */
     disable_data_cutoff?: boolean | undefined;
     /** Whether the schema is enabled for syncing */
@@ -28,6 +30,13 @@ export interface SchemaConfiguration {
 }
 
 export namespace SchemaConfiguration {
+    /** Per-schema delete propagation: inherit uses the destination setting, soft marks deleted rows, and hard removes them. Requires a destination that supports the selected mode. Omit to keep the current value; send inherit to reset it. */
+    export const DeletePropagation = {
+        Inherit: "inherit",
+        Soft: "soft",
+        Hard: "hard",
+    } as const;
+    export type DeletePropagation = (typeof DeletePropagation)[keyof typeof DeletePropagation];
     export type Fields = Fields.Item[];
 
     export namespace Fields {

@@ -3,6 +3,8 @@
 export interface BulkSchemaListItem {
     /** Per-schema cutoff. Records older than this timestamp are excluded from sync runs. */
     data_cutoff_timestamp?: string | undefined;
+    /** Per-schema delete propagation: inherit uses the destination setting, soft marks deleted rows, and hard removes them */
+    delete_propagation?: BulkSchemaListItem.DeletePropagation | undefined;
     /** Name of the companion history table. Present only when history is enabled on a destination that supports it. */
     destination_history_output_name?: string | undefined;
     /** When true, the sync ignores any configured data_cutoff_timestamp and syncs the full history of this schema. */
@@ -21,4 +23,14 @@ export interface BulkSchemaListItem {
     tracking_field?: string | undefined;
     /** User-specified override for the destination object name. When empty, output_name is used. */
     user_output_name?: string | undefined;
+}
+
+export namespace BulkSchemaListItem {
+    /** Per-schema delete propagation: inherit uses the destination setting, soft marks deleted rows, and hard removes them */
+    export const DeletePropagation = {
+        Inherit: "inherit",
+        Soft: "soft",
+        Hard: "hard",
+    } as const;
+    export type DeletePropagation = (typeof DeletePropagation)[keyof typeof DeletePropagation];
 }

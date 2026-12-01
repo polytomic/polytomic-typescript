@@ -9,6 +9,8 @@ import type * as Polytomic from "../../../../../../index";
 export interface UpdateBulkSchema {
     /** Per-schema cutoff. Records older than this timestamp are excluded from sync runs. */
     data_cutoff_timestamp?: string;
+    /** Per-schema delete propagation: inherit uses the destination setting, soft marks deleted rows, and hard removes them. Requires a destination that supports the selected mode. Omit to keep the current value; send inherit to reset it. */
+    delete_propagation?: UpdateBulkSchema.DeletePropagation;
     /** When true, the sync ignores any configured data_cutoff_timestamp for this schema. */
     disable_data_cutoff?: boolean;
     /** Whether this schema is included in sync runs */
@@ -27,4 +29,14 @@ export interface UpdateBulkSchema {
     tracking_field?: string;
     /** User-specified override for the destination object name */
     user_output_name?: string;
+}
+
+export namespace UpdateBulkSchema {
+    /** Per-schema delete propagation: inherit uses the destination setting, soft marks deleted rows, and hard removes them. Requires a destination that supports the selected mode. Omit to keep the current value; send inherit to reset it. */
+    export const DeletePropagation = {
+        Inherit: "inherit",
+        Soft: "soft",
+        Hard: "hard",
+    } as const;
+    export type DeletePropagation = (typeof DeletePropagation)[keyof typeof DeletePropagation];
 }

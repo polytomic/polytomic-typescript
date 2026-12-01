@@ -24,6 +24,8 @@ export interface UpdateModelRequest {
     connection_id: string;
     /** Enrichment to apply to the model */
     enricher?: Polytomic.Enrichment;
+    /** Type updates keyed by exact source field name, for models that support type selection. Applies only to detected source fields and does not publish them. Omitted entries retain their current types; an empty or omitted map leaves all types unchanged. */
+    field_overrides?: Record<string, Polytomic.ModelModelFieldOverride | undefined>;
     /** Technical/source field names to publish in the model. Use source names, not model-field UUIDs or display labels. For example, use dealname rather than Deal Name. Omit or pass an empty array to publish all standard source fields. */
     fields?: string[];
     /** Source field name of the model's unique identifier */

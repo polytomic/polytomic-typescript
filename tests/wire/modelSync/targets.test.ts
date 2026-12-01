@@ -54,6 +54,7 @@ describe("TargetsClient", () => {
                     new_target_label: "new_target_label",
                     optional_target_mappings: true,
                     primary_metadata_object: "primary_metadata_object",
+                    reports_mirror_operation_counts: true,
                     requires_configuration: true,
                     supports_field_creation: true,
                     supports_field_encryption: true,
