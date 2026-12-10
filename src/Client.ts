@@ -6,6 +6,7 @@ import { EntitiesClient } from "./api/resources/entities/client/Client";
 import { EventsClient } from "./api/resources/events/client/Client";
 import { HarborsClient } from "./api/resources/harbors/client/Client";
 import { IdentityClient } from "./api/resources/identity/client/Client";
+import { IntegrationsClient } from "./api/resources/integrations/client/Client";
 import { JobsClient } from "./api/resources/jobs/client/Client";
 import { ModelSyncClient } from "./api/resources/modelSync/client/Client";
 import { ModelsClient } from "./api/resources/models/client/Client";
@@ -33,8 +34,8 @@ export class PolytomicClient {
     protected readonly _options: NormalizedClientOptionsWithAuth<PolytomicClient.Options>;
     protected _bulkSync: BulkSyncClient | undefined;
     protected _connections: ConnectionsClient | undefined;
-    protected _queryRunner: QueryRunnerClient | undefined;
     protected _schemas: SchemasClient | undefined;
+    protected _queryRunner: QueryRunnerClient | undefined;
     protected _models: ModelsClient | undefined;
     protected _modelSync: ModelSyncClient | undefined;
     protected _entities: EntitiesClient | undefined;
@@ -49,6 +50,7 @@ export class PolytomicClient {
     protected _recordViewLinks: RecordViewLinksClient | undefined;
     protected _temporaryCredentials: TemporaryCredentialsClient | undefined;
     protected _webhooks: WebhooksClient | undefined;
+    protected _integrations: IntegrationsClient | undefined;
     protected _permissions: PermissionsClient | undefined;
 
     constructor(options: PolytomicClient.Options = {}) {
@@ -63,12 +65,12 @@ export class PolytomicClient {
         return (this._connections ??= new ConnectionsClient(this._options));
     }
 
-    public get queryRunner(): QueryRunnerClient {
-        return (this._queryRunner ??= new QueryRunnerClient(this._options));
-    }
-
     public get schemas(): SchemasClient {
         return (this._schemas ??= new SchemasClient(this._options));
+    }
+
+    public get queryRunner(): QueryRunnerClient {
+        return (this._queryRunner ??= new QueryRunnerClient(this._options));
     }
 
     public get models(): ModelsClient {
@@ -125,6 +127,10 @@ export class PolytomicClient {
 
     public get webhooks(): WebhooksClient {
         return (this._webhooks ??= new WebhooksClient(this._options));
+    }
+
+    public get integrations(): IntegrationsClient {
+        return (this._integrations ??= new IntegrationsClient(this._options));
     }
 
     public get permissions(): PermissionsClient {

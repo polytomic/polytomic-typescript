@@ -8,6 +8,8 @@ export interface EventingSyncFailedEvent {
     error?: string | undefined;
     /** Execution ID */
     execution_id?: string | undefined;
+    /** Endpoint returning the index of record logs produced by this execution, including any record errors. Record logs are written as the execution finishes, so the index can be empty for a few seconds after this event. */
+    logs_url?: string | undefined;
     /** Organization ID */
     organization_id?: string | undefined;
     /** Model Sync ID */

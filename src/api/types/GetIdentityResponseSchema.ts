@@ -23,6 +23,8 @@ export interface GetIdentityResponseSchema {
     organization_id?: string | undefined;
     /** The name of the organization the caller belongs to */
     organization_name?: string | undefined;
+    /** The ID of the authenticated partner */
+    partner_id?: string | undefined;
     /** Deprecated legacy role name. Populated only for user callers. */
     role?: string | undefined;
 }

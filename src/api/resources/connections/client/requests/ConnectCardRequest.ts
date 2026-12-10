@@ -11,6 +11,8 @@ import type * as Polytomic from "../../../../index";
 export interface ConnectCardRequest {
     /** Access levels the new connection requests: ["read"] for read-only access, or ["read", "write"] for full access, the default. Only some connection types support read-only access. */
     access?: Polytomic.ConnectAccessLevel[];
+    /** Partial, non-credential configuration for a new connection of exactly one type. The supplied fields are locked and hidden in Connect. */
+    configuration?: Record<string, unknown>;
     /** The id of an existing connection to update */
     connection?: string;
     /** Whether to use the dark theme for the Connect modal */

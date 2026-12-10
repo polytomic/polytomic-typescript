@@ -203,6 +203,242 @@ describe("HarborsClient", () => {
         }).rejects.toThrow(Polytomic.InternalServerError);
     });
 
+    test("ListScheduledTasks (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: [
+                {
+                    active: true,
+                    channel_id: "channel_id",
+                    id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    latest_run: { id: "248df4b7-aa70-47b8-a036-33ac447e668d" },
+                    name: "name",
+                    next_due_at: "2024-01-15T09:30:00Z",
+                    prompt: "prompt",
+                    schedule: {
+                        day_of_month: "*",
+                        day_of_week: "1",
+                        frequency: "hourly",
+                        hour: "9",
+                        minute: "15",
+                        month: "*",
+                        timezone: "America/New_York",
+                    },
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/harbors/248df4b7-aa70-47b8-a036-33ac447e668d/scheduled-tasks")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.harbors.listScheduledTasks("248df4b7-aa70-47b8-a036-33ac447e668d");
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("ListScheduledTasks (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/harbors/harbor_id/scheduled-tasks")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.harbors.listScheduledTasks("harbor_id");
+        }).rejects.toThrow(Polytomic.ForbiddenError);
+    });
+
+    test("ListScheduledTasks (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/harbors/harbor_id/scheduled-tasks")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.harbors.listScheduledTasks("harbor_id");
+        }).rejects.toThrow(Polytomic.NotFoundError);
+    });
+
+    test("ListScheduledTasks (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/harbors/harbor_id/scheduled-tasks")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.harbors.listScheduledTasks("harbor_id");
+        }).rejects.toThrow(Polytomic.InternalServerError);
+    });
+
+    test("GetScheduledTask (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: {
+                active: true,
+                channel_id: "channel_id",
+                id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                latest_run: {
+                    failure_category: "failure_category",
+                    id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    scheduled_for: "2024-01-15T09:30:00Z",
+                    slack_ts: "slack_ts",
+                    state: "state",
+                },
+                name: "name",
+                next_due_at: "2024-01-15T09:30:00Z",
+                prompt: "prompt",
+                schedule: {
+                    day_of_month: "*",
+                    day_of_week: "1",
+                    frequency: "hourly",
+                    hour: "9",
+                    minute: "15",
+                    month: "*",
+                    timezone: "America/New_York",
+                },
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/harbors/248df4b7-aa70-47b8-a036-33ac447e668d/scheduled-tasks/task_name")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.harbors.getScheduledTask("248df4b7-aa70-47b8-a036-33ac447e668d", "task_name");
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("GetScheduledTask (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/harbors/harbor_id/scheduled-tasks/task_name")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.harbors.getScheduledTask("harbor_id", "task_name");
+        }).rejects.toThrow(Polytomic.ForbiddenError);
+    });
+
+    test("GetScheduledTask (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/harbors/harbor_id/scheduled-tasks/task_name")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.harbors.getScheduledTask("harbor_id", "task_name");
+        }).rejects.toThrow(Polytomic.NotFoundError);
+    });
+
+    test("GetScheduledTask (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/harbors/harbor_id/scheduled-tasks/task_name")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.harbors.getScheduledTask("harbor_id", "task_name");
+        }).rejects.toThrow(Polytomic.InternalServerError);
+    });
+
     test("GetStatus (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new PolytomicClient({

@@ -913,6 +913,671 @@ export class HarborsClient {
     }
 
     /**
+     * Lists a Harbor's scheduled tasks for callers with Harbor Edit.
+     *
+     * @param {string} harbor_id - Unique identifier of the Harbor
+     * @param {HarborsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.harbors.listScheduledTasks("248df4b7-aa70-47b8-a036-33ac447e668d")
+     */
+    public listScheduledTasks(
+        harbor_id: string,
+        requestOptions?: HarborsClient.RequestOptions,
+    ): core.HttpResponsePromise<Polytomic.HarborScheduledTaskListEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__listScheduledTasks(harbor_id, requestOptions));
+    }
+
+    private async __listScheduledTasks(
+        harbor_id: string,
+        requestOptions?: HarborsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.HarborScheduledTaskListEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/harbors/${core.url.encodePathParam(harbor_id)}/scheduled-tasks`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Polytomic.HarborScheduledTaskListEnvelope,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/harbors/{harbor_id}/scheduled-tasks",
+        );
+    }
+
+    /**
+     * Creates a named scheduled task for callers with Harbor Edit.
+     *
+     * @param {string} harbor_id - Unique identifier of the Harbor
+     * @param {Polytomic.CreateHarborScheduledTaskRequest} request
+     * @param {HarborsClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.UnprocessableEntityError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.harbors.createScheduledTask("248df4b7-aa70-47b8-a036-33ac447e668d", {
+     *         channel_id: "channel_id",
+     *         name: "name",
+     *         prompt: "prompt",
+     *         schedule: {
+     *             frequency: "hourly",
+     *             timezone: "America/New_York"
+     *         }
+     *     })
+     */
+    public createScheduledTask(
+        harbor_id: string,
+        request: Polytomic.CreateHarborScheduledTaskRequest,
+        requestOptions?: HarborsClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<Polytomic.HarborScheduledTaskEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__createScheduledTask(harbor_id, request, requestOptions));
+    }
+
+    private async __createScheduledTask(
+        harbor_id: string,
+        request: Polytomic.CreateHarborScheduledTaskRequest,
+        requestOptions?: HarborsClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.HarborScheduledTaskEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/harbors/${core.url.encodePathParam(harbor_id)}/scheduled-tasks`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Polytomic.HarborScheduledTaskEnvelope,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new Polytomic.UnprocessableEntityError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/harbors/{harbor_id}/scheduled-tasks",
+        );
+    }
+
+    /**
+     * Returns a scheduled task and its latest run status for callers with Harbor Edit.
+     *
+     * @param {string} harbor_id - Unique identifier of the Harbor
+     * @param {string} task_name - Name of the scheduled task within the Harbor
+     * @param {HarborsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.harbors.getScheduledTask("248df4b7-aa70-47b8-a036-33ac447e668d", "task_name")
+     */
+    public getScheduledTask(
+        harbor_id: string,
+        task_name: string,
+        requestOptions?: HarborsClient.RequestOptions,
+    ): core.HttpResponsePromise<Polytomic.HarborScheduledTaskEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__getScheduledTask(harbor_id, task_name, requestOptions));
+    }
+
+    private async __getScheduledTask(
+        harbor_id: string,
+        task_name: string,
+        requestOptions?: HarborsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.HarborScheduledTaskEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/harbors/${core.url.encodePathParam(harbor_id)}/scheduled-tasks/${core.url.encodePathParam(task_name)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Polytomic.HarborScheduledTaskEnvelope,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/harbors/{harbor_id}/scheduled-tasks/{task_name}",
+        );
+    }
+
+    /**
+     * Updates an existing scheduled task for callers with Harbor Edit.
+     *
+     * @param {string} harbor_id - Unique identifier of the Harbor
+     * @param {string} task_name - Name of the scheduled task within the Harbor
+     * @param {Polytomic.UpdateHarborScheduledTaskRequest} request
+     * @param {HarborsClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.UnprocessableEntityError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.harbors.updateScheduledTask("248df4b7-aa70-47b8-a036-33ac447e668d", "task_name", {
+     *         channel_id: "channel_id",
+     *         prompt: "prompt",
+     *         schedule: {
+     *             frequency: "hourly",
+     *             timezone: "America/New_York"
+     *         }
+     *     })
+     */
+    public updateScheduledTask(
+        harbor_id: string,
+        task_name: string,
+        request: Polytomic.UpdateHarborScheduledTaskRequest,
+        requestOptions?: HarborsClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<Polytomic.HarborScheduledTaskEnvelope> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__updateScheduledTask(harbor_id, task_name, request, requestOptions),
+        );
+    }
+
+    private async __updateScheduledTask(
+        harbor_id: string,
+        task_name: string,
+        request: Polytomic.UpdateHarborScheduledTaskRequest,
+        requestOptions?: HarborsClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.HarborScheduledTaskEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/harbors/${core.url.encodePathParam(harbor_id)}/scheduled-tasks/${core.url.encodePathParam(task_name)}`,
+            ),
+            method: "PUT",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Polytomic.HarborScheduledTaskEnvelope,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new Polytomic.UnprocessableEntityError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PUT",
+            "/api/harbors/{harbor_id}/scheduled-tasks/{task_name}",
+        );
+    }
+
+    /**
+     * Sets whether a scheduled task is active for callers with Harbor Edit.
+     *
+     * @param {string} harbor_id - Unique identifier of the Harbor
+     * @param {string} task_name - Name of the scheduled task within the Harbor
+     * @param {Polytomic.ActivateHarborScheduledTaskRequest} request
+     * @param {HarborsClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.UnprocessableEntityError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.harbors.activateScheduledTask("248df4b7-aa70-47b8-a036-33ac447e668d", "task_name", {
+     *         active: true
+     *     })
+     */
+    public activateScheduledTask(
+        harbor_id: string,
+        task_name: string,
+        request: Polytomic.ActivateHarborScheduledTaskRequest,
+        requestOptions?: HarborsClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<Polytomic.HarborScheduledTaskActivationEnvelope> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__activateScheduledTask(harbor_id, task_name, request, requestOptions),
+        );
+    }
+
+    private async __activateScheduledTask(
+        harbor_id: string,
+        task_name: string,
+        request: Polytomic.ActivateHarborScheduledTaskRequest,
+        requestOptions?: HarborsClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.HarborScheduledTaskActivationEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/harbors/${core.url.encodePathParam(harbor_id)}/scheduled-tasks/${core.url.encodePathParam(task_name)}/activate`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Polytomic.HarborScheduledTaskActivationEnvelope,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new Polytomic.UnprocessableEntityError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/harbors/{harbor_id}/scheduled-tasks/{task_name}/activate",
+        );
+    }
+
+    /**
+     * Queues a run of an enabled scheduled task for callers with Harbor Edit.
+     *
+     * @param {string} harbor_id - Unique identifier of the Harbor
+     * @param {string} task_name - Name of the scheduled task within the Harbor
+     * @param {Polytomic.RunHarborScheduledTaskRequest} request
+     * @param {HarborsClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.UnprocessableEntityError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.harbors.runScheduledTask("248df4b7-aa70-47b8-a036-33ac447e668d", "task_name", {
+     *         publish: true
+     *     })
+     */
+    public runScheduledTask(
+        harbor_id: string,
+        task_name: string,
+        request: Polytomic.RunHarborScheduledTaskRequest,
+        requestOptions?: HarborsClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<Polytomic.QueuedHarborScheduledTaskEnvelope> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__runScheduledTask(harbor_id, task_name, request, requestOptions),
+        );
+    }
+
+    private async __runScheduledTask(
+        harbor_id: string,
+        task_name: string,
+        request: Polytomic.RunHarborScheduledTaskRequest,
+        requestOptions?: HarborsClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.QueuedHarborScheduledTaskEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/harbors/${core.url.encodePathParam(harbor_id)}/scheduled-tasks/${core.url.encodePathParam(task_name)}/run`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Polytomic.QueuedHarborScheduledTaskEnvelope,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new Polytomic.UnprocessableEntityError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/harbors/{harbor_id}/scheduled-tasks/{task_name}/run",
+        );
+    }
+
+    /**
      * Returns raw Polytomic refresh evidence for datasets written to a Harbor.
      *
      * Each pipeline corresponds to a bulk sync or model sync that writes at least one

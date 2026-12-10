@@ -1,6 +1,10 @@
+export type { ActivateHarborScheduledTaskRequest } from "./ActivateHarborScheduledTaskRequest";
 export type { CreateHarborRequest } from "./CreateHarborRequest";
+export type { CreateHarborScheduledTaskRequest } from "./CreateHarborScheduledTaskRequest";
 export type { HarborsCloseSessionRequest } from "./HarborsCloseSessionRequest";
 export type { HarborsListRequest } from "./HarborsListRequest";
 export type { RegisterHarborSessionRequest } from "./RegisterHarborSessionRequest";
 export type { RunHarborQueryRequest } from "./RunHarborQueryRequest";
+export type { RunHarborScheduledTaskRequest } from "./RunHarborScheduledTaskRequest";
 export type { UpdateHarborRequest } from "./UpdateHarborRequest";
+export type { UpdateHarborScheduledTaskRequest } from "./UpdateHarborScheduledTaskRequest";

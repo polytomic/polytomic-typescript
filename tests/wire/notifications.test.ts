@@ -5,6 +5,246 @@ import { PolytomicClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("NotificationsClient", () => {
+    test("GetGlobalErrorSlackChannel (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: {
+                binding: {
+                    channel_id: "channel_id",
+                    channel_name: "channel_name",
+                    installation_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    visibility: "public",
+                    workspace_name: "workspace_name",
+                },
+                default_binding: {
+                    channel_id: "channel_id",
+                    channel_name: "channel_name",
+                    installation_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    visibility: "public",
+                    workspace_name: "workspace_name",
+                },
+                effective_binding: {
+                    channel_id: "channel_id",
+                    channel_name: "channel_name",
+                    installation_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    visibility: "public",
+                    workspace_name: "workspace_name",
+                },
+                source: "sync",
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/notifications/global-error-slack-channel")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.notifications.getGlobalErrorSlackChannel();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("GetGlobalErrorSlackChannel (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/notifications/global-error-slack-channel")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.getGlobalErrorSlackChannel();
+        }).rejects.toThrow(Polytomic.BadRequestError);
+    });
+
+    test("GetGlobalErrorSlackChannel (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/notifications/global-error-slack-channel")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.getGlobalErrorSlackChannel();
+        }).rejects.toThrow(Polytomic.UnauthorizedError);
+    });
+
+    test("GetGlobalErrorSlackChannel (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/notifications/global-error-slack-channel")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.getGlobalErrorSlackChannel();
+        }).rejects.toThrow(Polytomic.ForbiddenError);
+    });
+
+    test("GetGlobalErrorSlackChannel (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/notifications/global-error-slack-channel")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.getGlobalErrorSlackChannel();
+        }).rejects.toThrow(Polytomic.NotFoundError);
+    });
+
+    test("GetGlobalErrorSlackChannel (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/notifications/global-error-slack-channel")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.getGlobalErrorSlackChannel();
+        }).rejects.toThrow(Polytomic.ConflictError);
+    });
+
+    test("GetGlobalErrorSlackChannel (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/notifications/global-error-slack-channel")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.getGlobalErrorSlackChannel();
+        }).rejects.toThrow(Polytomic.TooManyRequestsError);
+    });
+
+    test("GetGlobalErrorSlackChannel (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/notifications/global-error-slack-channel")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.getGlobalErrorSlackChannel();
+        }).rejects.toThrow(Polytomic.InternalServerError);
+    });
+
+    test("GetGlobalErrorSlackChannel (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/notifications/global-error-slack-channel")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.getGlobalErrorSlackChannel();
+        }).rejects.toThrow(Polytomic.ServiceUnavailableError);
+    });
+
     test("GetGlobalErrorSubscribers (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new PolytomicClient({

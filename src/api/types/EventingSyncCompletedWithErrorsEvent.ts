@@ -8,6 +8,8 @@ export interface EventingSyncCompletedWithErrorsEvent {
     error?: string | undefined;
     /** Execution ID */
     execution_id?: string | undefined;
+    /** Endpoint returning the index of record logs produced by this execution, including record errors and warnings. Record logs are written as the execution finishes, so the index can be empty for a few seconds after this event. */
+    logs_url?: string | undefined;
     /** Number of record errors */
     number_of_errors?: number | undefined;
     /** Number of record warnings */

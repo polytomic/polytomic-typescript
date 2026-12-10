@@ -221,4 +221,445 @@ export class ErrorHandlingClient {
             "/api/bulk/syncs/{id}/error-handling",
         );
     }
+
+    /**
+     * Returns the Slack error notification channel and its inheritance settings.
+     *
+     * With no explicit channel, the Bulk Sync inherits the Organization default.
+     * `source` is `sync`, `organization`, or `none` according to the effective selection.
+     *
+     * The response includes the explicit channel, the Organization default available to
+     * a sync, and the effective channel after inheritance. A sync's explicit channel
+     * takes precedence even if its workspace disconnects. `effective_binding` describes
+     * configuration, not delivery health. Names reflect the last channel selection.
+     *
+     * Reading saved settings and removing a channel work even when Slack is disabled.
+     * Setting a channel requires Slack to be enabled for your Organization and
+     * configured for your deployment. These settings leave email subscribers unchanged.
+     *
+     * Organization members can read saved settings without additional permissions.
+     * Changing a sync's channel requires Edit permission on that sync. Changing the
+     * global channel requires Edit permission on Organization settings.
+     * Organization-scoped credentials are also supported.
+     * Read-only API keys can read settings and discover workspace channels but cannot
+     * change notification settings.
+     *
+     * Slack authorization and reconnection remain available in Organization settings
+     * in the web application.
+     *
+     * @param {string} id - Sync ID
+     * @param {ErrorHandlingClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.UnauthorizedError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.TooManyRequestsError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link Polytomic.ServiceUnavailableError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.bulkSync.errorHandling.getSlack("248df4b7-aa70-47b8-a036-33ac447e668d")
+     */
+    public getSlack(
+        id: string,
+        requestOptions?: ErrorHandlingClient.RequestOptions,
+    ): core.HttpResponsePromise<Polytomic.SlackNotificationEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__getSlack(id, requestOptions));
+    }
+
+    private async __getSlack(
+        id: string,
+        requestOptions?: ErrorHandlingClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.SlackNotificationEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/bulk/syncs/${core.url.encodePathParam(id)}/error-handling/slack`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Polytomic.SlackNotificationEnvelope, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Polytomic.UnauthorizedError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Polytomic.TooManyRequestsError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Polytomic.ServiceUnavailableError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/bulk/syncs/{id}/error-handling/slack",
+        );
+    }
+
+    /**
+     * Replaces the Slack error notification channel at this scope.
+     *
+     * Send both `installation_id` and `channel_id` to select an explicit channel for
+     * this Bulk Sync. Polytomic validates the channel before replacing the selection.
+     * Failed validation leaves the current channel unchanged. The Organization default
+     * and other syncs are unchanged.
+     *
+     * A missing installation returns `404`; a disconnected installation returns `409`.
+     * An ineligible channel returns `400`. Slack rate limits return `429` with a
+     * `Retry-After` header, and an unavailable Slack connection returns `503`.
+     *
+     * The response includes the explicit channel, the Organization default available to
+     * a sync, and the effective channel after inheritance. A sync's explicit channel
+     * takes precedence even if its workspace disconnects. `effective_binding` describes
+     * configuration, not delivery health. Names reflect the last channel selection.
+     *
+     * Reading saved settings and removing a channel work even when Slack is disabled.
+     * Setting a channel requires Slack to be enabled for your Organization and
+     * configured for your deployment. These settings leave email subscribers unchanged.
+     *
+     * Organization members can read saved settings without additional permissions.
+     * Changing a sync's channel requires Edit permission on that sync. Changing the
+     * global channel requires Edit permission on Organization settings.
+     * Organization-scoped credentials are also supported.
+     * Read-only API keys can read settings and discover workspace channels but cannot
+     * change notification settings.
+     *
+     * Slack authorization and reconnection remain available in Organization settings
+     * in the web application.
+     *
+     * @param {string} id - Sync ID
+     * @param {Polytomic.SetSlackSyncNotificationRequest} request
+     * @param {ErrorHandlingClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.UnauthorizedError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.TooManyRequestsError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link Polytomic.ServiceUnavailableError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.bulkSync.errorHandling.setSlack("248df4b7-aa70-47b8-a036-33ac447e668d", {
+     *         channel_id: "channel_id",
+     *         installation_id: "248df4b7-aa70-47b8-a036-33ac447e668d"
+     *     })
+     */
+    public setSlack(
+        id: string,
+        request: Polytomic.SetSlackSyncNotificationRequest,
+        requestOptions?: ErrorHandlingClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<Polytomic.SlackNotificationEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__setSlack(id, request, requestOptions));
+    }
+
+    private async __setSlack(
+        id: string,
+        request: Polytomic.SetSlackSyncNotificationRequest,
+        requestOptions?: ErrorHandlingClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.SlackNotificationEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/bulk/syncs/${core.url.encodePathParam(id)}/error-handling/slack`,
+            ),
+            method: "PUT",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Polytomic.SlackNotificationEnvelope, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Polytomic.UnauthorizedError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Polytomic.TooManyRequestsError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Polytomic.ServiceUnavailableError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PUT",
+            "/api/bulk/syncs/{id}/error-handling/slack",
+        );
+    }
+
+    /**
+     * Removes the explicit Slack error notification channel at this scope.
+     *
+     * The Bulk Sync returns to inheriting the Organization default. `binding` becomes
+     * null. If no default exists, `effective_binding` is null and `source` is `none`.
+     * Repeated removal has the same effect.
+     *
+     * The response includes the explicit channel, the Organization default available to
+     * a sync, and the effective channel after inheritance. A sync's explicit channel
+     * takes precedence even if its workspace disconnects. `effective_binding` describes
+     * configuration, not delivery health. Names reflect the last channel selection.
+     *
+     * Reading saved settings and removing a channel work even when Slack is disabled.
+     * Setting a channel requires Slack to be enabled for your Organization and
+     * configured for your deployment. These settings leave email subscribers unchanged.
+     *
+     * Organization members can read saved settings without additional permissions.
+     * Changing a sync's channel requires Edit permission on that sync. Changing the
+     * global channel requires Edit permission on Organization settings.
+     * Organization-scoped credentials are also supported.
+     * Read-only API keys can read settings and discover workspace channels but cannot
+     * change notification settings.
+     *
+     * Slack authorization and reconnection remain available in Organization settings
+     * in the web application.
+     *
+     * @param {string} id - Sync ID
+     * @param {ErrorHandlingClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.UnauthorizedError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.TooManyRequestsError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link Polytomic.ServiceUnavailableError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.bulkSync.errorHandling.deleteSlack("248df4b7-aa70-47b8-a036-33ac447e668d")
+     */
+    public deleteSlack(
+        id: string,
+        requestOptions?: ErrorHandlingClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<Polytomic.SlackNotificationEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__deleteSlack(id, requestOptions));
+    }
+
+    private async __deleteSlack(
+        id: string,
+        requestOptions?: ErrorHandlingClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.SlackNotificationEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/bulk/syncs/${core.url.encodePathParam(id)}/error-handling/slack`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Polytomic.SlackNotificationEnvelope, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Polytomic.UnauthorizedError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Polytomic.TooManyRequestsError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Polytomic.ServiceUnavailableError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/api/bulk/syncs/{id}/error-handling/slack",
+        );
+    }
 }

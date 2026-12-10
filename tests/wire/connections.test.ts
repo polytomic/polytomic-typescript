@@ -259,6 +259,7 @@ describe("ConnectionsClient", () => {
 
         const rawResponseBody = {
             data: {
+                configuration_seed: { key: "value" },
                 connection_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
                 dark: true,
                 expires_at: "2024-01-15T09:30:00Z",

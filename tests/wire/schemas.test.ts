@@ -5,6 +5,548 @@ import { PolytomicClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("SchemasClient", () => {
+    test("ListCustomReports (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: [
+                {
+                    breakdowns: ["breakdowns"],
+                    connection_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    created_at: "2024-01-15T09:30:00Z",
+                    created_by: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    created_by_type: "created_by_type",
+                    dataset: "dataset",
+                    fields: ["fields"],
+                    id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    name: "name",
+                    schema_id: "custom_report_daily_clicks",
+                    time_field: "time_field",
+                    time_granularity: "time_granularity",
+                    updated_at: "2024-01-15T09:30:00Z",
+                    updated_by: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    updated_by_type: "updated_by_type",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/248df4b7-aa70-47b8-a036-33ac447e668d/custom-reports")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.schemas.listCustomReports("248df4b7-aa70-47b8-a036-33ac447e668d");
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("ListCustomReports (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReports("connection_id");
+        }).rejects.toThrow(Polytomic.BadRequestError);
+    });
+
+    test("ListCustomReports (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReports("connection_id");
+        }).rejects.toThrow(Polytomic.ForbiddenError);
+    });
+
+    test("ListCustomReports (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReports("connection_id");
+        }).rejects.toThrow(Polytomic.NotFoundError);
+    });
+
+    test("ListCustomReports (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReports("connection_id");
+        }).rejects.toThrow(Polytomic.InternalServerError);
+    });
+
+    test("ListCustomReportDatasets (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: [{ default: true, id: "id", label: "label", requires_metric: true, time_options: [{}] }],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/248df4b7-aa70-47b8-a036-33ac447e668d/custom-reports/datasets")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.schemas.listCustomReportDatasets("248df4b7-aa70-47b8-a036-33ac447e668d");
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("ListCustomReportDatasets (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/datasets")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReportDatasets("connection_id");
+        }).rejects.toThrow(Polytomic.BadRequestError);
+    });
+
+    test("ListCustomReportDatasets (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/datasets")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReportDatasets("connection_id");
+        }).rejects.toThrow(Polytomic.ForbiddenError);
+    });
+
+    test("ListCustomReportDatasets (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/datasets")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReportDatasets("connection_id");
+        }).rejects.toThrow(Polytomic.NotFoundError);
+    });
+
+    test("ListCustomReportDatasets (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/datasets")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReportDatasets("connection_id");
+        }).rejects.toThrow(Polytomic.InternalServerError);
+    });
+
+    test("ListCustomReportFields (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: [
+                {
+                    group: "group",
+                    id: "id",
+                    incompatible_with: ["incompatible_with"],
+                    kind: "ATTRIBUTE",
+                    label: "label",
+                    type: "unknown",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/248df4b7-aa70-47b8-a036-33ac447e668d/custom-reports/fields")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.schemas.listCustomReportFields("248df4b7-aa70-47b8-a036-33ac447e668d", {
+            dataset: "campaign",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("ListCustomReportFields (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/fields")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReportFields("connection_id", {
+                dataset: "dataset",
+            });
+        }).rejects.toThrow(Polytomic.BadRequestError);
+    });
+
+    test("ListCustomReportFields (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/fields")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReportFields("connection_id", {
+                dataset: "dataset",
+            });
+        }).rejects.toThrow(Polytomic.ForbiddenError);
+    });
+
+    test("ListCustomReportFields (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/fields")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReportFields("connection_id", {
+                dataset: "dataset",
+            });
+        }).rejects.toThrow(Polytomic.NotFoundError);
+    });
+
+    test("ListCustomReportFields (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/fields")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.listCustomReportFields("connection_id", {
+                dataset: "dataset",
+            });
+        }).rejects.toThrow(Polytomic.InternalServerError);
+    });
+
+    test("GetCustomReport (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: {
+                breakdowns: ["breakdowns"],
+                connection_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                created_at: "2024-01-15T09:30:00Z",
+                created_by: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                created_by_type: "created_by_type",
+                dataset: "dataset",
+                fields: ["fields"],
+                id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                name: "name",
+                schema_id: "custom_report_daily_clicks",
+                time_field: "time_field",
+                time_granularity: "time_granularity",
+                updated_at: "2024-01-15T09:30:00Z",
+                updated_by: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                updated_by_type: "updated_by_type",
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get(
+                "/api/connections/248df4b7-aa70-47b8-a036-33ac447e668d/custom-reports/248df4b7-aa70-47b8-a036-33ac447e668d",
+            )
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.schemas.getCustomReport(
+            "248df4b7-aa70-47b8-a036-33ac447e668d",
+            "248df4b7-aa70-47b8-a036-33ac447e668d",
+        );
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("GetCustomReport (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/report_id")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.getCustomReport("connection_id", "report_id");
+        }).rejects.toThrow(Polytomic.BadRequestError);
+    });
+
+    test("GetCustomReport (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/report_id")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.getCustomReport("connection_id", "report_id");
+        }).rejects.toThrow(Polytomic.ForbiddenError);
+    });
+
+    test("GetCustomReport (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/report_id")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.getCustomReport("connection_id", "report_id");
+        }).rejects.toThrow(Polytomic.NotFoundError);
+    });
+
+    test("GetCustomReport (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/connections/connection_id/custom-reports/report_id")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.schemas.getCustomReport("connection_id", "report_id");
+        }).rejects.toThrow(Polytomic.InternalServerError);
+    });
+
     test("GetStatus (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new PolytomicClient({

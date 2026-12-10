@@ -46,6 +46,7 @@ describe("IdentityClient", () => {
                 is_user: true,
                 organization_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
                 organization_name: "My Organization",
+                partner_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
             },
         };
 

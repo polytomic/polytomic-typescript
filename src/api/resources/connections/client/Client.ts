@@ -549,6 +549,12 @@ export class ConnectionsClient {
      *
      * Each session can create or reconnect one Connection.
      *
+     * To set fields before Connect opens, send `configuration` with a single-entry
+     * `whitelist` for a new Connection. Connect hides the fields you supply and asks
+     * for any remaining fields. For example, to select the Data Manager API for
+     * Google Ads, send `whitelist: ["googleads"]` and
+     * `configuration: {"use_data_manager_apis": true}`.
+     *
      * See also:
      *
      * - [Embedding authentication](../../../guides/embedding-authentication), a guide to using Polytomic Connect.
@@ -556,6 +562,7 @@ export class ConnectionsClient {
      * @param {Polytomic.ConnectCardRequest} request
      * @param {ConnectionsClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Polytomic.BadRequestError}
      * @throws {@link Polytomic.UnauthorizedError}
      * @throws {@link Polytomic.ForbiddenError}
      * @throws {@link Polytomic.NotFoundError}
@@ -619,6 +626,11 @@ export class ConnectionsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new Polytomic.UnauthorizedError(
                         _response.error.body as Polytomic.ApiError,

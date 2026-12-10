@@ -106,4 +106,244 @@ describe("ErrorHandlingClient", () => {
             return await client.modelSync.errorHandling.get("id");
         }).rejects.toThrow(Polytomic.InternalServerError);
     });
+
+    test("GetSlack (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: {
+                binding: {
+                    channel_id: "channel_id",
+                    channel_name: "channel_name",
+                    installation_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    visibility: "public",
+                    workspace_name: "workspace_name",
+                },
+                default_binding: {
+                    channel_id: "channel_id",
+                    channel_name: "channel_name",
+                    installation_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    visibility: "public",
+                    workspace_name: "workspace_name",
+                },
+                effective_binding: {
+                    channel_id: "channel_id",
+                    channel_name: "channel_name",
+                    installation_id: "248df4b7-aa70-47b8-a036-33ac447e668d",
+                    visibility: "public",
+                    workspace_name: "workspace_name",
+                },
+                source: "sync",
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/syncs/248df4b7-aa70-47b8-a036-33ac447e668d/error-handling/slack")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.modelSync.errorHandling.getSlack("248df4b7-aa70-47b8-a036-33ac447e668d");
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("GetSlack (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/syncs/id/error-handling/slack")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.modelSync.errorHandling.getSlack("id");
+        }).rejects.toThrow(Polytomic.BadRequestError);
+    });
+
+    test("GetSlack (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/syncs/id/error-handling/slack")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.modelSync.errorHandling.getSlack("id");
+        }).rejects.toThrow(Polytomic.UnauthorizedError);
+    });
+
+    test("GetSlack (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/syncs/id/error-handling/slack")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.modelSync.errorHandling.getSlack("id");
+        }).rejects.toThrow(Polytomic.ForbiddenError);
+    });
+
+    test("GetSlack (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/syncs/id/error-handling/slack")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.modelSync.errorHandling.getSlack("id");
+        }).rejects.toThrow(Polytomic.NotFoundError);
+    });
+
+    test("GetSlack (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/syncs/id/error-handling/slack")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.modelSync.errorHandling.getSlack("id");
+        }).rejects.toThrow(Polytomic.ConflictError);
+    });
+
+    test("GetSlack (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/syncs/id/error-handling/slack")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.modelSync.errorHandling.getSlack("id");
+        }).rejects.toThrow(Polytomic.TooManyRequestsError);
+    });
+
+    test("GetSlack (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/syncs/id/error-handling/slack")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.modelSync.errorHandling.getSlack("id");
+        }).rejects.toThrow(Polytomic.InternalServerError);
+    });
+
+    test("GetSlack (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PolytomicClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/api/syncs/id/error-handling/slack")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.modelSync.errorHandling.getSlack("id");
+        }).rejects.toThrow(Polytomic.ServiceUnavailableError);
+    });
 });

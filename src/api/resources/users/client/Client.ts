@@ -30,6 +30,9 @@ export class UsersClient {
      *
      * Returns user records including each user's ID, email, and assigned roles.
      *
+     * A user API key can read user records in its own Organization without `query`
+     * permission on users.
+     *
      * @param {UsersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Polytomic.ForbiddenError}
@@ -200,6 +203,9 @@ export class UsersClient {
 
     /**
      * Returns a single user from the caller's current organization.
+     *
+     * A user API key can read user records in its own Organization without `query`
+     * permission on users.
      *
      * @param {string} id - Unique identifier of the user
      * @param {UsersClient.RequestOptions} requestOptions - Request-specific configuration.

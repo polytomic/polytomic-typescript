@@ -9,6 +9,7 @@ export * from "./events/client/requests";
 export * as harbors from "./harbors";
 export * from "./harbors/client/requests";
 export * as identity from "./identity";
+export * as integrations from "./integrations";
 export * as jobs from "./jobs";
 export * as modelSync from "./modelSync";
 export * from "./modelSync/client/requests";

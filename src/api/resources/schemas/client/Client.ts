@@ -26,6 +26,901 @@ export class SchemasClient {
     }
 
     /**
+     * Lists the custom reports defined on a connection.
+     *
+     * @param {string} connection_id - Connection that holds the custom reports
+     * @param {SchemasClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.schemas.listCustomReports("248df4b7-aa70-47b8-a036-33ac447e668d")
+     */
+    public listCustomReports(
+        connection_id: string,
+        requestOptions?: SchemasClient.RequestOptions,
+    ): core.HttpResponsePromise<Polytomic.CustomReportListEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__listCustomReports(connection_id, requestOptions));
+    }
+
+    private async __listCustomReports(
+        connection_id: string,
+        requestOptions?: SchemasClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.CustomReportListEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/connections/${core.url.encodePathParam(connection_id)}/custom-reports`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Polytomic.CustomReportListEnvelope, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/connections/{connection_id}/custom-reports",
+        );
+    }
+
+    /**
+     * Creates a custom report and lists it as a schema on the connection.
+     *
+     * A saved report is listed as a schema on the connection, so a bulk sync selects
+     * it like any other schema. Its `schema_id` is derived from the report's name,
+     * such as `custom_report_daily_clicks` for "Daily clicks", and destinations name
+     * its table after it. The name must contain at least one ASCII letter or digit to
+     * derive the ID from. When another report on the connection already has that ID,
+     * the new report gets the first free numbered ID, such as
+     * `custom_report_daily_clicks_2`. The ID never changes afterwards, even when the
+     * report is renamed. The dataset cannot change either; create a new report to
+     * change it.
+     *
+     * To build a definition:
+     *
+     * 1. Call [List datasets](../../../../api-reference/schemas/list-custom-report-datasets)
+     *    to choose a dataset and a time breakdown.
+     * 2. Call [List fields](../../../../api-reference/schemas/list-custom-report-fields) for
+     *    that dataset to choose its fields and a time field.
+     * 3. Optionally call [Validate](../../../../api-reference/schemas/validate-custom-report)
+     *    to check the definition before saving it.
+     *
+     * Until the connection's schemas have been listed for the first time the request
+     * returns `409`; retry shortly.
+     *
+     * @param {string} connection_id - Connection that holds the custom reports
+     * @param {Polytomic.CreateCustomReportRequest} request
+     * @param {SchemasClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.schemas.createCustomReport("248df4b7-aa70-47b8-a036-33ac447e668d", {
+     *         fields: ["segments.device", "campaign.name", "metrics.clicks"],
+     *         name: "Daily campaign clicks"
+     *     })
+     */
+    public createCustomReport(
+        connection_id: string,
+        request: Polytomic.CreateCustomReportRequest,
+        requestOptions?: SchemasClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<Polytomic.CustomReportEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__createCustomReport(connection_id, request, requestOptions));
+    }
+
+    private async __createCustomReport(
+        connection_id: string,
+        request: Polytomic.CreateCustomReportRequest,
+        requestOptions?: SchemasClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.CustomReportEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/connections/${core.url.encodePathParam(connection_id)}/custom-reports`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Polytomic.CustomReportEnvelope, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/connections/{connection_id}/custom-reports",
+        );
+    }
+
+    /**
+     * Lists the datasets a custom report on the connection may be built on.
+     *
+     * @param {string} connection_id - Connection that holds the custom reports
+     * @param {SchemasClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.schemas.listCustomReportDatasets("248df4b7-aa70-47b8-a036-33ac447e668d")
+     */
+    public listCustomReportDatasets(
+        connection_id: string,
+        requestOptions?: SchemasClient.RequestOptions,
+    ): core.HttpResponsePromise<Polytomic.CustomReportDatasetListEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__listCustomReportDatasets(connection_id, requestOptions));
+    }
+
+    private async __listCustomReportDatasets(
+        connection_id: string,
+        requestOptions?: SchemasClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.CustomReportDatasetListEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/connections/${core.url.encodePathParam(connection_id)}/custom-reports/datasets`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Polytomic.CustomReportDatasetListEnvelope,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/connections/{connection_id}/custom-reports/datasets",
+        );
+    }
+
+    /**
+     * Lists a dataset's fields for building custom reports.
+     *
+     * A report lists every field it includes in `fields`. Each field's `kind` says
+     * how it shapes the report:
+     *
+     * - The report groups its rows by `SEGMENT` fields: it has one row per
+     *   combination of their values and the time bucket. A saved report lists them
+     *   as `breakdowns`.
+     * - `ATTRIBUTE` fields describe the dataset's entity, such as a campaign's name,
+     *   and `METRIC` fields are values the report aggregates. Both add columns.
+     * - A `TIME` field may be the report's `time_field`.
+     *
+     * `incompatible_with` is symmetric. A field cannot be chosen when any field
+     * already chosen lists it, so a client can work out which fields remain
+     * available without calling the API again.
+     *
+     * @param {string} connection_id - Connection that holds the custom reports
+     * @param {Polytomic.SchemasListCustomReportFieldsRequest} request
+     * @param {SchemasClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.schemas.listCustomReportFields("248df4b7-aa70-47b8-a036-33ac447e668d", {
+     *         dataset: "campaign"
+     *     })
+     */
+    public listCustomReportFields(
+        connection_id: string,
+        request: Polytomic.SchemasListCustomReportFieldsRequest,
+        requestOptions?: SchemasClient.RequestOptions,
+    ): core.HttpResponsePromise<Polytomic.CustomReportFieldListEnvelope> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__listCustomReportFields(connection_id, request, requestOptions),
+        );
+    }
+
+    private async __listCustomReportFields(
+        connection_id: string,
+        request: Polytomic.SchemasListCustomReportFieldsRequest,
+        requestOptions?: SchemasClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.CustomReportFieldListEnvelope>> {
+        const { dataset } = request;
+        const _queryParams: Record<string, unknown> = {
+            dataset,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/connections/${core.url.encodePathParam(connection_id)}/custom-reports/fields`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Polytomic.CustomReportFieldListEnvelope,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/connections/{connection_id}/custom-reports/fields",
+        );
+    }
+
+    /**
+     * Checks a custom report definition against the connection's platform without saving it.
+     *
+     * A definition the platform would reject returns `200` with `valid` set to
+     * `false` and the reasons in `errors`. Errors that are not about the definition,
+     * such as an unsupported connection, return the same status codes as
+     * [Create](../../../../../api-reference/schemas/create-custom-report).
+     *
+     * @param {string} connection_id - Connection that holds the custom reports
+     * @param {Polytomic.ValidateCustomReportRequest} request
+     * @param {SchemasClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.schemas.validateCustomReport("248df4b7-aa70-47b8-a036-33ac447e668d", {
+     *         fields: ["segments.device", "campaign.name", "metrics.clicks"],
+     *         name: "Daily campaign clicks"
+     *     })
+     */
+    public validateCustomReport(
+        connection_id: string,
+        request: Polytomic.ValidateCustomReportRequest,
+        requestOptions?: SchemasClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<Polytomic.CustomReportValidationEnvelope> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__validateCustomReport(connection_id, request, requestOptions),
+        );
+    }
+
+    private async __validateCustomReport(
+        connection_id: string,
+        request: Polytomic.ValidateCustomReportRequest,
+        requestOptions?: SchemasClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.CustomReportValidationEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/connections/${core.url.encodePathParam(connection_id)}/custom-reports/validate`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Polytomic.CustomReportValidationEnvelope,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/connections/{connection_id}/custom-reports/validate",
+        );
+    }
+
+    /**
+     * Returns one custom report on a connection.
+     *
+     * @param {string} connection_id - Connection that holds the custom reports
+     * @param {string} report_id - Unique identifier of the custom report
+     * @param {SchemasClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.schemas.getCustomReport("248df4b7-aa70-47b8-a036-33ac447e668d", "248df4b7-aa70-47b8-a036-33ac447e668d")
+     */
+    public getCustomReport(
+        connection_id: string,
+        report_id: string,
+        requestOptions?: SchemasClient.RequestOptions,
+    ): core.HttpResponsePromise<Polytomic.CustomReportEnvelope> {
+        return core.HttpResponsePromise.fromPromise(this.__getCustomReport(connection_id, report_id, requestOptions));
+    }
+
+    private async __getCustomReport(
+        connection_id: string,
+        report_id: string,
+        requestOptions?: SchemasClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.CustomReportEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/connections/${core.url.encodePathParam(connection_id)}/custom-reports/${core.url.encodePathParam(report_id)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Polytomic.CustomReportEnvelope, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/connections/{connection_id}/custom-reports/{report_id}",
+        );
+    }
+
+    /**
+     * Replaces a custom report's name, fields, and time field.
+     *
+     * Send the whole definition; it replaces the saved one. Renaming a report keeps
+     * its `schema_id`. `dataset` must match the report's dataset or be omitted. The
+     * report's schema is refreshed after it is saved, so the next sync usually
+     * receives the new fields. If that refresh fails, the report is still saved and
+     * its schema is updated by the connection's next scheduled schema refresh.
+     *
+     * @param {string} connection_id - Connection that holds the custom reports
+     * @param {string} report_id - Unique identifier of the custom report
+     * @param {Polytomic.UpdateCustomReportRequest} request
+     * @param {SchemasClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.ConflictError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.schemas.updateCustomReport("248df4b7-aa70-47b8-a036-33ac447e668d", "248df4b7-aa70-47b8-a036-33ac447e668d", {
+     *         fields: ["segments.device", "campaign.name", "metrics.clicks"],
+     *         name: "Daily campaign clicks"
+     *     })
+     */
+    public updateCustomReport(
+        connection_id: string,
+        report_id: string,
+        request: Polytomic.UpdateCustomReportRequest,
+        requestOptions?: SchemasClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<Polytomic.CustomReportEnvelope> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__updateCustomReport(connection_id, report_id, request, requestOptions),
+        );
+    }
+
+    private async __updateCustomReport(
+        connection_id: string,
+        report_id: string,
+        request: Polytomic.UpdateCustomReportRequest,
+        requestOptions?: SchemasClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<Polytomic.CustomReportEnvelope>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/connections/${core.url.encodePathParam(connection_id)}/custom-reports/${core.url.encodePathParam(report_id)}`,
+            ),
+            method: "PUT",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Polytomic.CustomReportEnvelope, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Polytomic.ConflictError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PUT",
+            "/api/connections/{connection_id}/custom-reports/{report_id}",
+        );
+    }
+
+    /**
+     * Deletes a custom report and removes its schema from the connection.
+     *
+     * @param {string} connection_id - Connection that holds the custom reports
+     * @param {string} report_id - Unique identifier of the custom report
+     * @param {SchemasClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Polytomic.BadRequestError}
+     * @throws {@link Polytomic.ForbiddenError}
+     * @throws {@link Polytomic.NotFoundError}
+     * @throws {@link Polytomic.InternalServerError}
+     * @throws {@link errors.PolytomicError}
+     * @throws {@link errors.PolytomicTimeoutError}
+     *
+     * @example
+     *     await client.schemas.removeCustomReport("248df4b7-aa70-47b8-a036-33ac447e668d", "248df4b7-aa70-47b8-a036-33ac447e668d")
+     */
+    public removeCustomReport(
+        connection_id: string,
+        report_id: string,
+        requestOptions?: SchemasClient.IdempotentRequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__removeCustomReport(connection_id, report_id, requestOptions),
+        );
+    }
+
+    private async __removeCustomReport(
+        connection_id: string,
+        report_id: string,
+        requestOptions?: SchemasClient.IdempotentRequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": requestOptions?.idempotencyKey,
+                "X-Polytomic-Version": requestOptions?.version ?? this._options?.version ?? "2025-09-18",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PolytomicEnvironment.Default,
+                `api/connections/${core.url.encodePathParam(connection_id)}/custom-reports/${core.url.encodePathParam(report_id)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Polytomic.BadRequestError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Polytomic.ForbiddenError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Polytomic.NotFoundError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Polytomic.InternalServerError(
+                        _response.error.body as Polytomic.ApiError,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PolytomicError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/api/connections/{connection_id}/custom-reports/{report_id}",
+        );
+    }
+
+    /**
      * Creates or updates user-defined fields on a schema, matched by field_id.
      *
      * Fields are matched by `field_id`. Reusing an existing `field_id` updates that
